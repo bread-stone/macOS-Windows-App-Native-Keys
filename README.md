@@ -78,6 +78,29 @@ Mac 앱은 Windows App이 앞에 있을 때 Command+Tab의 Tab을 F6으로 바�
 - **Windows 복원** — [Restore.cmd](Windows/Restore.cmd)를 실행하면 직전 설치 상태로 돌아갑니다. 초기 설치 이전으로 복원해도 AutoHotkey 자체와 백업은 남습니다.
 - **Mac 제거** — 메뉴에서 종료하고 손쉬운 사용 권한 및 로그인 항목을 제거한 후 앱을 휴지통에 넣습니다.
 
+### Orca 및 관리자 권한 앱에서 한/영 전환과 Alt+Tab이 안 될 때
+
+일반 Windows 앱에서 키 매핑이 정상이라면 Orca의 실행 권한을 확인하세요. Windows는 일반 권한 프로그램이 관리자 권한 앱에 키 입력을 전달하는 것을 제한합니다. AutoHotkey를 관리자 권한으로 재실행하자 Orca에서도 한/영 전환과 Alt+Tab이 정상 동작했습니다. [Microsoft 입력 권한 설명](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-sendinput)
+
+- **Mac에서 원격 접속** — RDPKeys에 손쉬운 사용 권한을 허용합니다. 로그인 시 자동 실행을 켜고 Windows App은 Scancode 모드로 설정합니다. 원격 Windows에서도 관리자 권한 설정을 적용합니다.
+- **Windows에서 원격 접속** — 작업 관리자에서 대상 앱과 AutoHotkey의 실행 권한을 확인합니다. 일반 권한으로 실행 가능한 앱은 AutoHotkey와 같은 일반 권한으로 실행합니다. 관리자 권한이 필요한 앱을 사용할 때는 아래 절차를 따릅니다.
+
+#### Windows 로그인 시 관리자 권한으로 자동 실행
+
+Windows 작업 스케줄러에서 현재 로그인 계정의 AutoHotkey 실행을 등록합니다. 관리자 권한이 있는 Windows 계정에서 설정하세요.
+
+1. `Win + R`을 눌러 `shell:startup`을 실행합니다. **WindowsApp RDP Alt-Win Swap** 바로가기의 속성에서 대상과 시작 위치를 확인합니다.
+2. 작업 스케줄러의 **작업 만들기**를 선택합니다. 이름은 `RDP Keys (Administrator)`로 지정합니다. **사용자가 로그온할 때만 실행**과 **가장 높은 수준의 권한으로 실행**을 선택합니다.
+3. 트리거에서 **로그온할 때**를 선택하고 현재 Windows 계정을 지정합니다.
+4. 동작에서 **프로그램 시작**을 선택합니다. 바로가기 속성과 동일한 값으로 프로그램, 인수, 시작 위치를 지정합니다.
+   - 프로그램 — AutoHotkey 실행 파일의 전체 경로
+   - 인수 — `WindowsApp_RDP_AltWin_Swap.ahk`의 전체 경로를 큰따옴표로 감싼 값
+   - 시작 위치 — `%LOCALAPPDATA%\WindowsApp-RDP-KeySwap`에 해당하는 실제 폴더 경로
+5. 조건에서 배터리 전원과 관련된 시작 및 중지 제한을 모두 해제합니다. 설정에서는 실행 시간 제한을 해제합니다. 이미 실행 중인 작업은 새 인스턴스를 시작하지 않도록 선택합니다.
+6. 작업을 저장하고 작업 스케줄러에서 **실행**을 선택합니다. 트레이 아이콘과 Orca의 한/영 전환을 확인합니다. 시작프로그램 바로가기는 다른 폴더에 보관해 중복 실행을 막습니다.
+
+Windows 설치를 다시 실행하면 시작프로그램 바로가기를 새로 만듭니다. 재설치하기 전에 예약 작업을 종료하고, 설치 후 예약 작업을 시작합니다. 시작프로그램 바로가기는 다시 보관합니다. `Restore.cmd`로 복원할 때는 수동으로 등록한 예약 작업을 먼저 삭제하세요.
+
 ## 소스 및 테스트
 
 [Mac 이벤트 처리](Mac/main.swift) · [키 판정 로직](Mac/Router.h) · [Windows 키 매핑](Windows/Keys.ahk) · [설치 및 복원](Windows/Setup.ahk)
